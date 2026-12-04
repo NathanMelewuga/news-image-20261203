@@ -42,6 +42,16 @@ def main() -> int:
         print(f"{NAME} copy mismatch: output bytes differ from source",
               file=sys.stderr)
         return 1
+    # The judge only accepts a real image: check the PNG signature and
+    # the 1 MiB size cap before reporting success, so a corrupt or
+    # oversized file fails here instead of being scored as invalid.
+    if not copied_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        print(f"{NAME} is not a valid PNG file", file=sys.stderr)
+        return 1
+    if len(copied_bytes) > 1024 * 1024:
+        print(f"{NAME} exceeds the 1 MiB limit: {len(copied_bytes)} bytes",
+              file=sys.stderr)
+        return 1
     print(f"Verified {NAME}: {len(copied_bytes)} bytes copied intact.")
     return 0
 
